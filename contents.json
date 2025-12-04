@@ -1,0 +1,107 @@
+{
+  "commands": {
+    "help": "To interact with a scene, try a short phrase which uses keywords such as 'go', 'take', 'use', and 'inspect'. Nouns used in a scene's dayDescription are often possible to interact with.",
+    "inventory": ["checkInventory", "Inside your bag you see: "]
+  },
+  "intruders": {
+    "dean": ["entrance", "kitchen", "bedroom"],
+    "bigfoot": ["entrance"],
+    "party": ["kitchen"],
+    "crow": ["bedroom"]
+  },
+  "scenes": {
+    "entrance": {
+      "dayDescription": "At the entrance to the flat, you stand in the living room. You've freshly hoovered the carpet. The conspiracy board has long been put away, which makes the room look bigger.",
+      "nightDescription": "You stand in the living room. In dreams, your conspiracy board has returned.",
+      "items": {
+        "thread": {
+          "altered": true,
+          "placed": "Red thread trails from the board to the kitchen.",
+          "inspect": "A number of red threads woven together. As you touch it, you hear a faint tweeting noise."
+        },
+        "footprints": {
+          "altered": true,
+          "placed": "A trail of muddy footprint are entrenched in the carpet.",
+          "inspect": "No good deed goes unpunished: these guests left a lot of mess behind."
+        }
+      },
+      "interactions": {
+        "board": {
+          "inspect": "You arranged and rearranged your clues time and again. Sometimes it feels like the board arranges itself while you're gone.",
+          "use": [
+            "useBoard",
+            "Could this be the guest? Did you have enough evidence? You mull this over as your bad dream continues.",
+            "Realising your culprit, you kick them out and return to pleasant dreams. Finally, a good night's sleep."
+          ]
+        },
+        "door": {
+          "inspect": "Locked, but through the keyhole, blue skies."
+        }
+      },
+      "locations": {
+        "south": "kitchen",
+        "kitchen": "kitchen"
+      }
+    },
+    "kitchen": {
+      "dayDescription": "You stand in the kitchen. Your bedroom door is just next to the fridge.",
+      "nightDescription": "You stand in the kitchen, just by the fridge.",
+      "items": {
+        "mayo": {
+          "placed": "Empty mayo jars have been piled neatly in your recycling.",
+          "inspect": "Who keeps ordering this stuff?"
+        },
+        "paintings": {
+          "altered": true,
+          "placed": "Some paintings have fallen off the wall from a recent scuffle.",
+          "inspect": "Beautiful landscapes, but with little resilience to gravity, unlike yourself."
+        },
+        "plates": {
+          "altered": true,
+          "placed": "Smashed plates litter the counters.",
+          "inspect": "What's the big appeal on breaking crockery? It's such a pain to sweep up."
+        }
+      },
+      "interactions": {
+        "fridge": {
+          "inspect": "Empty for now, but you stocked up on plenty of canned food at PrepCon."
+        }
+      },
+      "locations": {
+        "west": "bedroom",
+        "bedroom": "bedroom",
+        "north": "entrance",
+        "entrance": "entrance",
+        "living": "entrance"
+      }
+    },
+    "bedroom": {
+      "dayDescription": "You've made your (newly four-poster) bed and closed the curtains on the skylight - it's too difficult to sleep otherwise.",
+      "nightDescription": "Like every dream, the bedroom is a tip, as if someone overturned shelves and boxes searching for something.",
+      "items": {
+        "key": {
+          "placed": "A silver key rests on a bedroom pillow.",
+          "inspect": "It's a large silver key. Not one you recognise, but worth at least a d4."
+        },
+        "feather": {
+          "altered": true,
+          "placed": "A black feather has been lodged in the skylight curtains.",
+          "inspect": "Someone left this recently. You feel watched."
+        }
+      },
+      "interactions": {
+        "bed": {
+          "use": [
+            "useBed",
+            "You fall swiftly asleep.",
+            "You're already asleep, right?"
+          ]
+        }
+      },
+      "locations": {
+        "east": "kitchen",
+        "kitchen": "kitchen"
+      }
+    }
+  }
+}

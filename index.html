@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="//cdn.jsdelivr.net/npm/phaser@3.88.2/dist/phaser.min.js"></script>
+    <script src="./main.js"></script>
+    <style>
+      body {
+        background-color: cadetblue;
+      }
+
+      .columns {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        padding-bottom: 1rem;
+      }
+
+      #game-container {
+        display: flex;
+        flex-direction: column;
+        align-items: middle;
+        width: 1000px;
+      }
+
+      #help-article {
+        padding: 0 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="columns">
+      <div id="game-container">
+        <div class="columns">
+          <form action="javascript:runCommand()">
+            <input type="text" autocomplete="off" id="command-entry" />
+            <input type="submit" value="Update" />
+          </form>
+          <form action="javascript:clearScreen()">
+            <input type="submit" value="Clear" />
+          </form>
+        </div>
+        <div id="apartmentalist-game"></div>
+      </div>
+      <div id="help-article">
+        <h2>Instructions</h2>
+        <p>
+          Navigate the waking world until you're confident in how it usually
+          looks, then go to bed.
+        </p>
+        <p>
+          In the dream, try to work out your visitor based on the mess they've
+          left behind - below is a handy table for common disturbances.
+        </p>
+        <p>
+          When you're confident in your answer, use the conspiracy board to
+          test your detective skills!
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <td>Visitor</td>
+              <td>Kitchen?</td>
+              <td>Entrance?</td>
+              <td>Bedroom?</td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Dean M</td>
+              <td>Y</td>
+              <td>Y</td>
+              <td>Y</td>
+            </tr>
+            <tr>
+              <td>Bigfoot</td>
+              <td>N</td>
+              <td>Y</td>
+              <td>N</td>
+            </tr>
+            <tr>
+              <td>Party</td>
+              <td>Y</td>
+              <td>N</td>
+              <td>N</td>
+            </tr>
+            <tr>
+              <td>Crow</td>
+              <td>N</td>
+              <td>N</td>
+              <td>Y</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>
