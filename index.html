@@ -1,8 +1,9 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
   <head>
-    <script src="//cdn.jsdelivr.net/npm/phaser@3.88.2/dist/phaser.min.js"></script>
-    <script src="./main.js"></script>
+    <script src="./phaser.min.js"></script>
+    <script defer src="./main.js"></script>
+    <script defer src="./table.js"></script>
     <style>
       body {
         background-color: cadetblue;
@@ -12,56 +13,108 @@
         display: flex;
         flex-direction: row;
         width: 100%;
-        padding-bottom: 1rem;
+      }
+
+      .input-row {
+        gap: 0.5rem;
       }
 
       #game-container {
         display: flex;
         flex-direction: column;
         align-items: middle;
+        gap: 1rem;
         width: 1000px;
       }
 
+      #recent-commands {
+        background-color: aliceblue;
+        color: black;
+      }
+
       #help-article {
-        padding: 0 1rem;
+        padding: 0 1rem 1rem 2rem;
+      }
+
+      .instructions {
+        background-color: azure;
+        margin: 0.5rem -0.5rem;
+        padding: 0.5rem 0.5rem;
+        border-radius: 8px;
+      }
+
+      table {
+        border: 4px solid burlywood;
+      }
+
+      td {
+        background-color: whitesmoke;
+        border: 2px solid burlywood;
+        text-align: center;
+        min-width: 4.5rem;
+        cursor: pointer;
+
+        &:hover {
+          border: 2px solid green;
+        }
+      }
+
+      td.press-g {
+        background-color: lightgreen;
+      }
+      td.press-r {
+        background-color: lightcoral;
       }
     </style>
   </head>
   <body>
     <div class="columns">
       <div id="game-container">
-        <div class="columns">
-          <form action="javascript:runCommand()">
-            <input type="text" autocomplete="off" id="command-entry" />
-            <input type="submit" value="Update" />
-          </form>
-          <form action="javascript:clearScreen()">
-            <input type="submit" value="Clear" />
-          </form>
+        <div class="instructions">
+          <h1 id="command-header">What would you like to do?</h1>
+          <div class="columns input-row">
+            <form action="javascript:runCommand()">
+              <input type="text" autocomplete="off" id="command-entry" />
+              <input type="submit" value="Update" />
+            </form>
+            <form action="javascript:clearScreen()">
+              <input type="submit" value="Clear" />
+            </form>
+          </div>
         </div>
+        <textarea
+          id="recent-commands"
+          placeholder="Previous commands will appear here"
+          disabled
+          style="overflow-y: scroll; height: 5rem"
+        ></textarea>
         <div id="apartmentalist-game"></div>
       </div>
       <div id="help-article">
-        <h2>Instructions</h2>
-        <p>
-          Navigate the waking world until you're confident in how it usually
-          looks, then go to bed.
-        </p>
-        <p>
-          In the dream, try to work out your visitor based on the mess they've
-          left behind - below is a handy table for common disturbances.
-        </p>
-        <p>
-          When you're confident in your answer, use the conspiracy board to
-          test your detective skills!
-        </p>
-        <table>
+        <div class="instructions">
+          <h2>Instructions</h2>
+          <p>
+            Navigate the waking world until you're confident in how it usually
+            looks (optionally cleaning up), then go to bed. Some changes occur in every dream: others are particular to your visitor.
+          </p>
+          <p>
+            In each dream, try to work out your visitor based on the mess (and tangible evidence) they've
+            left behind. You can cross-reference uncommon types of disturbance on
+            the table below - click to cycle between red, green, or unmarked on the table cells.
+          </p>
+          <p>
+            When you're confident in your answer, use the conspiracy board in
+            the living room to test your detective skills!
+          </p>
+        </div>
+        <table id="suspect-table">
           <thead>
             <tr>
               <td>Visitor</td>
               <td>Kitchen?</td>
               <td>Entrance?</td>
               <td>Bedroom?</td>
+              <td>Garden?</td>
             </tr>
           </thead>
           <tbody>
@@ -70,21 +123,32 @@
               <td>Y</td>
               <td>Y</td>
               <td>Y</td>
+              <td>N</td>
             </tr>
             <tr>
               <td>Bigfoot</td>
               <td>N</td>
               <td>Y</td>
               <td>N</td>
+              <td>Y</td>
             </tr>
             <tr>
               <td>Party</td>
               <td>Y</td>
               <td>N</td>
               <td>N</td>
+              <td>Y</td>
             </tr>
             <tr>
               <td>Crow</td>
+              <td>N</td>
+              <td>N</td>
+              <td>Y</td>
+              <td>Y</td>
+            </tr>
+            <tr>
+              <td>Ictus</td>
+              <td>N</td>
               <td>N</td>
               <td>N</td>
               <td>Y</td>

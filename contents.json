@@ -5,14 +5,15 @@
   },
   "intruders": {
     "dean": ["entrance", "kitchen", "bedroom"],
-    "bigfoot": ["entrance"],
+    "bigfoot": ["entrance", "garden"],
     "party": ["kitchen"],
-    "crow": ["bedroom"]
+    "crow": ["bedroom", "garden"],
+    "ictus": ["garden"]
   },
   "scenes": {
     "entrance": {
       "dayDescription": "At the entrance to the flat, you stand in the living room. You've freshly hoovered the carpet. The conspiracy board has long been put away, which makes the room look bigger.",
-      "nightDescription": "You stand in the living room. In dreams, your conspiracy board has returned.",
+      "nightDescription": "You stand in the living room. In dreams, your conspiracy board always returns.",
       "items": {
         "thread": {
           "altered": true,
@@ -30,22 +31,24 @@
           "inspect": "You arranged and rearranged your clues time and again. Sometimes it feels like the board arranges itself while you're gone.",
           "use": [
             "useBoard",
-            "Could this be the guest? Did you have enough evidence? You mull this over as your bad dream continues.",
+            "Could this be the guest? Did you have enough evidence? You mull this over, but your bad dream continues.",
             "Realising your culprit, you kick them out and return to pleasant dreams. Finally, a good night's sleep."
           ]
         },
         "door": {
-          "inspect": "Locked, but through the keyhole, blue skies."
+          "inspect": "Recently unlocked. Peering through the doorway, it's like a whole forest has grown overnight."
         }
       },
       "locations": {
+        "north": "garden",
+        "garden": "garden",
         "south": "kitchen",
         "kitchen": "kitchen"
       }
     },
     "kitchen": {
       "dayDescription": "You stand in the kitchen. Your bedroom door is just next to the fridge.",
-      "nightDescription": "You stand in the kitchen, just by the fridge.",
+      "nightDescription": "You stand in the kitchen, lit harshly by the half-open fridge.",
       "items": {
         "mayo": {
           "placed": "Empty mayo jars have been piled neatly in your recycling.",
@@ -68,7 +71,7 @@
         }
       },
       "locations": {
-        "west": "bedroom",
+        "east": "bedroom",
         "bedroom": "bedroom",
         "north": "entrance",
         "entrance": "entrance",
@@ -95,12 +98,47 @@
             "useBed",
             "You fall swiftly asleep.",
             "You're already asleep, right?"
+          ],
+          "sleep": [
+            "useBed",
+            "You fall swiftly asleep.",
+            "You're already asleep, right?"
+          ],
+          "go": [
+            "useBed",
+            "You fall swiftly asleep.",
+            "You're already asleep, right?"
           ]
         }
       },
       "locations": {
-        "east": "kitchen",
+        "west": "kitchen",
         "kitchen": "kitchen"
+      }
+    },
+    "garden": {
+      "dayDescription": "You didn't have a garden before, but a few months ago a small balcony unexpectedly attached itself to the apartment. Vine railings encircle front door like ship's rigging, and an oak tree blocks the immediate skyline from the entrance.",
+      "nightDescription": "In dreams, the garden swells with a deep and heavy darkness. As usual, a faint beating sound emanates from the tree.",
+      "items": {
+        "ichor": {
+          "altered": true,
+          "placed": "Ichor trickles from a hollow in the oak.",
+          "inspect": "There's an acrid woodsmoke smell to the ichor. Your Figment neighbours had a word for this kind of substance: it might have begun with a C?"
+        }
+      },
+      "interactions": {
+        "oak": {
+          "inspect": "The oak has a heart carved into it. The letters inside read: 'T+I+M+B+H+R forever'. Is it supposed to be timber?",
+          "take": "It'd take someone as strong as Ajax to carry a tree around!"
+        },
+        "tree": {
+          "inspect": "The oak has a heart carved into it. The letters inside read: 'T+I+M+B+H+R forever'. Is it supposed to be timber?",
+          "take": "It'd take someone as strong as Ajax to carry a tree around!"
+        }
+      },
+      "locations": {
+        "south": "entrance",
+        "entrance": "entrance"
       }
     }
   }

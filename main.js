@@ -14,7 +14,7 @@ const actionGroups = {
   get: ["pick", "pickup", "take", "get", "clean"],
 };
 
-let currentScene, inventory, responseText, scenes, json, intruders;
+let game, json, currentScene, layer;
 let commonInteractions = [];
 const stages = [
   "waking world",
@@ -28,13 +28,17 @@ let intruder = "";
 let victoryText = "";
 let failureText = "";
 
+const commandInput = document.getElementById("command-entry");
+const commandHistory = document.getElementById("recent-commands");
+const promptText = document.getElementById("command-header");
+
 const customActions = {
   useBed: function (wakingText, sleepingText) {
     if (stage > 0) return sleepingText;
 
     stage = 1;
-    intruder = randomItem(intruders);
-    scenes.forEach((scene) => {
+    intruder = randomItem(game.intruders);
+    game.scenes.forEach((scene) => {
       scene.description = scene.nightDescription;
       if (intruder.scenes.includes(scene.id)) {
         scene.items.push(randomItem(scene.alteredItems));
@@ -48,11 +52,12 @@ const customActions = {
 
     victoryText = v;
     failureText = f;
+    promptText.innerHTML = "Name the intruder!";
 
     return "You've looked around your flat for clues: who is the intruder?";
   },
   checkInventory: function (preText) {
-    return preText + inventory.map((x) => x.name).join(", ");
+    return preText + game.inventory.map((x) => x.name).join(", ");
   },
 };
 
@@ -108,7 +113,7 @@ class Scene {
         return new Interaction(
           feature,
           action,
-          scene.interactions[feature][action]
+          scene.interactions[feature][action],
         );
       });
     });
@@ -120,7 +125,8 @@ class Scene {
   travelTo(commandElements) {
     for (const location of this.locations) {
       if (commandElements.includes(location.direction)) {
-        currentScene = scenes.find((x) => x.id == location.id);
+        currentScene = game.scenes.find((x) => x.id == location.id);
+
         return (
           "You set forth. Direction of travel: " + location.direction + "."
         );
@@ -132,7 +138,7 @@ class Scene {
   collect(commandElements) {
     for (const item of this.items) {
       if (commandElements.includes(item.name)) {
-        inventory.push(item);
+        game.inventory.push(item);
         this.items.splice(this.items.indexOf(item), 1);
         return "You pick up the " + item.name + ".";
       }
@@ -141,7 +147,7 @@ class Scene {
   }
 
   inspect(commandElements) {
-    for (const item of this.items.concat(inventory)) {
+    for (const item of this.items.concat(game.inventory)) {
       if (commandElements.includes(item.name)) {
         return "You inspect the " + item.name + ". " + item.description;
       }
@@ -160,7 +166,7 @@ class Scene {
           customActions[interaction.response[0]]
         ) {
           return customActions[interaction.response[0]](
-            ...interaction.response.slice(1)
+            ...interaction.response.slice(1),
           );
         } else {
           return interaction.response;
@@ -176,25 +182,35 @@ fetch("./contents.json")
   .then((res) => res.json())
   .then((roomJson) => (json = roomJson))
   .catch((e) => console.log(e))
-  .finally(() => new Phaser.Game(config));
+  .finally(() => {
+    new Phaser.Game(config);
+  });
 
 function preload() {
+  game = this;
+
   commonInteractions = Object.keys(json.commands).map((command) => {
     return new Interaction(null, command, json.commands[command]);
   });
-  scenes = Object.keys(json.scenes).map((place) => {
+  game.scenes = Object.keys(json.scenes).map((place) => {
+    this.load.image(place, `./images/${place}.png`);
     return new Scene(place, json.scenes[place]);
   });
-  intruders = Object.keys(json.intruders).map((intruder) => {
+  game.intruders = Object.keys(json.intruders).map((intruder) => {
     return new Intruder(intruder, json.intruders[intruder]);
   });
-  currentScene = scenes[0];
-  inventory = [];
+  currentScene = game.scenes[0];
+  game.inventory = [];
 }
 
 function create() {
-  responseText = this.add.text(0, 0, "");
-  responseText.setWordWrapWidth(config.width);
+  background = this.add.layer();
+
+  game.inventoryText = this.add.text(640, 20, "").setWordWrapWidth(360);
+
+  game.sceneText = this.add
+    .text(20, 420, "")
+    .setWordWrapWidth(config.width - 40);
 
   refreshResponseHistory();
 }
@@ -212,7 +228,7 @@ function actionGroupMatch(action, commands) {
   if (commands.includes(action)) return true;
 
   const actionGroup = Object.values(actionGroups).find((x) =>
-    x.includes(action)
+    x.includes(action),
   );
   return commandMatch(commands, actionGroup);
 }
@@ -221,11 +237,8 @@ function actionGroupMatch(action, commands) {
  * Pass the latest form content to the game.
  */
 function runCommand() {
-  const newCommand = document
-    .getElementById("command-entry")
-    .value.trim()
-    .toLowerCase();
-  document.getElementById("command-entry").value = "";
+  const newCommand = commandInput.value.trim().toLowerCase();
+  commandInput.value = "";
   if (!newCommand || stage > 2) return;
 
   // Log response in command history.
@@ -233,10 +246,15 @@ function runCommand() {
 
   // Check final answer if applicable.
   if (stage == 2) {
-    const correct = intruder.name.toLowerCase().includes(newCommand);
+    if (!game.intruders.map((x) => x.name).includes(newCommand)) {
+      addResponse("Not a valid guess - double-check your formatting!");
+      return;
+    }
+    const correct = intruder.name.toLowerCase() == newCommand;
     stage = correct ? 3 : 4;
     addResponse(correct ? victoryText : failureText);
-    document.getElementById("command-entry").disabled = true;
+    promptText.innerHTML = correct ? "Success!" : "Better luck next time"
+    commandInput.disabled = true;
     return;
   }
 
@@ -269,6 +287,34 @@ function clearScreen() {
 // --- HELPER FUNCTIONS ---
 
 /**
+ * Display a Phaser image.
+ *
+ * @param {string} imageName - The image key to load.
+ * @param {Object} options - Further image properties.
+ * @returns {Image} The displayed Phaser image.
+ */
+function createImage(imageName, options = {}) {
+  let image = game.add.image(options.x, options.y, imageName).setOrigin(0, 0);
+
+  if (options.width && options.height) {
+    const source = game.textures.get(imageName).getSourceImage();
+
+    const scaleX = options.width / source.width;
+    const scaleY = options.height / source.height;
+    options.preserveAspect
+      ? image.setScale(Math.min(scaleX, scaleY))
+      : image.setScale(scaleX, scaleY);
+  }
+
+  if (options.layer) {
+    options.layer.removeAll();
+    options.layer.add(image);
+  }
+
+  return image;
+}
+
+/**
  * Add a recent command or response to the display.
  *
  * @param {String} entry The last command or game feedback.
@@ -284,24 +330,32 @@ function addResponse(entry) {
  */
 function refreshResponseHistory() {
   // Update status.
-  let content = `Stage: ${stages[stage]}\n\nLocation: ${currentScene.id}\n\n---\n`;
-
-  // Log recent commands.
-  responses.entries.slice(-10).forEach((entry) => {
-    content += entry + "\n";
-  });
+  let content = `Stage: ${stages[stage]}\n\nLocation: ${currentScene.id}\n\n---\n\n`;
 
   if (stage < 2) {
-    // Finish with current scene description / CTA.
-    content += `---\n${currentScene.description}`;
+    // Log current scene description / CTA.
+    content += `${currentScene.description}`;
     currentScene.items.forEach((item) => {
       content += " " + item.sceneDescription;
     });
 
-    content += "\n---\nWhat would you like to do?";
+    let sceneImage = createImage(currentScene.id, {
+      x: 20,
+      y: 20,
+      layer: background,
+    });
+    if (stage == 1) {
+      sceneImage.setAlpha(0.5);
+    }
   }
 
-  responseText.text = content;
+  game.sceneText.text = content;
+  game.inventoryText.text =
+    "Inventory:\n" + game.inventory.map((x) => x.name).join("\n");
+
+  // Log recent commands.
+  commandHistory.value = responses.entries.slice(-10).join("\n");
+  commandHistory.scrollTop = commandHistory.scrollHeight;
 }
 
 /**
