@@ -8,7 +8,8 @@
     "bigfoot": ["entrance", "garden"],
     "party": ["kitchen"],
     "crow": ["bedroom", "garden"],
-    "ictus": ["garden"]
+    "ictus": ["garden"],
+    "cats": ["kitchen", "bedroom"]
   },
   "scenes": {
     "entrance": {
